@@ -65,6 +65,13 @@ python -m build.deck decks/presentation.json
 
 ## Documentação
 
+- [Guia do avaliador — PDF](docs/guia_avaliador.pdf)
+- [Roteiro da equipe, com três apresentadores — PDF](docs/roteiro_apresentacao.pdf)
+- [Guia de estudo do Gabriel e cobertura dos colegas — PDF](docs/guia_gabriel.pdf)
+
+Os arquivos HTML correspondentes em `docs/` são as fontes editáveis dos PDFs.
+Para reexportar, abrir no navegador e imprimir em A4 como PDF, sem cabeçalhos/rodapés do navegador.
+
 - [Protocolo experimental](docs/PROTOCOLO.md)
 - [Funcionamento do híbrido](docs/METODO.md)
 - [Bases e fontes](docs/BASES.md)

@@ -16,7 +16,7 @@ NOTES=[
 ['Competência é acurácia em previsões de validação fora da amostra. Dividir cada acurácia pela soma gera pesos. Somamos os pesos dos modelos que votam em cada classe. A classe de maior soma vence; empate favorece zero. Sem competência local válida, usar pesos globais.'],
 ['Cinco folds externos, repetidos com três sementes. Dentro de cada treino externo, três folds produzem previsões de validação para estimar competência. Após isso, modelos finais são reajustados no treino externo. O teste não participa de nenhum ajuste. K=3 é fixo.'],
 ['Acurácia foi escolhida antes da execução, comum aos sete métodos de decisão por classes. Cada base fornece a média dos quinze folds. Friedman testa diferenças globais; se rejeitar a hipótese nula, Nemenyi compara pares. Dez bases, não 150 folds, são os blocos.'],
-['Apresentar os resultados efetivamente obtidos. Ranking menor é melhor. Ausência de significância não demonstra equivalência. Sensibilidade e especificidade ajudam a interpretar acurácia em bases desbalanceadas.'],
+['Apresentar os resultados efetivamente obtidos. Global e local produziram as mesmas classes nos 44.208 casos avaliados, contando repetições; os pesos são diferentes, mas não mudaram as decisões. Isso não prova equivalência geral dos métodos. A MLP atingiu o limite de 1.000 iterações sem convergência em 73 ajustes (60 em QSAR e 13 em Retinopathy), uma limitação sob a configuração fixa. Os resultados continuam calculados corretamente, mas não representam MLP plenamente convergida em todos os ajustes. Sensibilidade e especificidade ajudam a interpretar bases desbalanceadas. As dez bases já foram exploradas.'],
 ['O híbrido integra classificação supervisionada, agrupamento e ponderação por competência. O projeto atende à exigência de modelo híbrido e teste de hipótese. As conclusões ficam restritas às dez bases, já usadas no desenvolvimento.']]
 
 def build(index,page):
@@ -47,6 +47,19 @@ def build(index,page):
     elif index==9:
         result=json.loads((ROOT/'results/statistics.json').read_text())
         ranks=result['mean_ranks'];best=min(ranks,key=ranks.get)
-        cards(s,[('Friedman',[f'p = {result["pvalue"]:.5g}.','Rejeita H0.' if result['reject_null'] else 'Não rejeita H0.']),('Rankings médios',['Menor ranking: global e local.' if ranks['Hibrido global']==ranks['Hibrido local']==min(ranks.values()) else f'Menor ranking: {best}.',f'Global: {ranks["Hibrido global"]:.2f}; local: {ranks["Hibrido local"]:.2f}.']),('Nemenyi',[f'{len(result.get("significant_pairs",[]))} pares com diferença significativa.','Híbridos superam GaussianNB.']),('Limites',['Local × global: sem significância.','Dez bases já exploradas.'])])
+        import numpy as np
+        total=different=0
+        for path in (ROOT/'results/folds').glob('*/*.npz'):
+            with np.load(path) as saved:
+                predictions=saved['predictions']
+                total+=len(predictions)
+                different+=int(np.sum(predictions[:,5]!=predictions[:,6]))
+        warning_records=json.loads((ROOT/'results/warnings.json').read_text())
+        limit_count=sum("hasn't converged" in warning['message'] for warning in warning_records)
+        significant={frozenset((pair['first'],pair['second'])) for pair in result.get('significant_pairs',[])}
+        beat_nb=all(frozenset((hybrid,'GaussianNB')) in significant and ranks[hybrid]<ranks['GaussianNB'] for hybrid in ['Hibrido global','Hibrido local'])
+        identity='Global e local: mesmas classes.' if total and different==0 else f'Global/local: {different} decisões distintas.'
+
+        cards(s,[('Friedman',[f'p = {result["pvalue"]:.5g}.','Rejeita H0.' if result['reject_null'] else 'Não rejeita H0.']),('Rankings médios',['Menor ranking: global e local.' if ranks['Hibrido global']==ranks['Hibrido local']==min(ranks.values()) else f'Menor ranking: {best}.',f'Global: {ranks["Hibrido global"]:.2f}; local: {ranks["Hibrido local"]:.2f}.']),('Nemenyi',[f'{len(result.get("significant_pairs",[]))} pares com diferença significativa.','Híbridos superam GaussianNB.' if beat_nb else 'Consultar os pares na análise.']),('Limites',[identity,f'MLP: {limit_count} ajustes no limite.'])])
     s=[shape.replace('<a:bodyPr wrap="square"','<a:bodyPr lIns="0" tIns="0" rIns="0" bIns="0" wrap="square"') if f'>{page}</a:t>' in shape else shape for shape in s]
     return sld(s)

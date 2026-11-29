@@ -1,0 +1,53 @@
+REVISÃO FINAL — 29/11/2026
+
+RESULTADOS
+A execução completa reproduziu exatamente os 1.050 registros de métricas
+anteriores. A auditoria passou para dez bases e 150 folds externos, verificando
+fontes, dados, separação dos grupos, cobertura OOF, pesos, votos, métricas,
+resumos, ranks e testes estatísticos. Evidência: results/validation.json.
+
+Friedman: estatística 27,2291; p = 0,000131174. Nemenyi encontrou diferenças
+significativas de SVM-RBF, MLP e ambos os híbridos em relação ao GaussianNB,
+com ranks melhores para os quatro primeiros. Isso não demonstra superioridade
+dos híbridos sobre todos os classificadores individuais.
+
+Os híbridos global e local produziram as mesmas classes nas 44.208 previsões
+externas, contando as três repetições. Seus pesos diferem, mas não alteraram as
+decisões neste experimento. Esse resultado não prova equivalência geral.
+
+Em 73 ajustes da MLP, o treinamento atingiu o limite de 1.000 iterações sem
+convergência: 60 na QSAR e 13 na Retinopathy. Os avisos não distinguem todos
+os estágios internos/finais; não são 73 folds externos nem 73 modelos finais.
+É uma limitação do orçamento fixado. Os hiperparâmetros foram preservados.
+Os outros 1.200 avisos são de depreciação do parâmetro probability do SVM.
+
+Há dez precisões indefinidas no SVM linear da base Blood porque não houve
+previsões positivas. Foram mantidas como NaN; a média de precisão desconsidera
+esses valores. Acurácia, sensibilidade e especificidade permanecem definidas.
+A comparação estatística usa acurácia, não precisão.
+
+REPRODUTIBILIDADE
+Corrigidos dois pontos no executor: a retomada agora reconstrói o arquivo das
+fontes, e retomada/regeneração de relatórios verificam hashes antes de avançar.
+Os hashes dos dados são registrados antes do treinamento para permitir retomada
+após interrupção. Os modos exclusivos são validados na entrada.
+Testes com dados/fontes alterados foram rejeitados. A retomada após remover
+temporariamente o arquivo de fontes o recriou e preservou todas as métricas.
+Nenhum modelo, hiperparâmetro ou protocolo estatístico foi alterado nesta revisão.
+
+APRESENTAÇÃO E MATERIAL DE APOIO
+12 slides, roteiro previsto de 17 min 15 s, com três participantes alternados.
+Corrigida a numeração visível para coincidir com o roteiro e os guias.
+Resultados e notas explicitam a identidade das previsões dos híbridos e os
+avisos da MLP. As conclusões estatísticas são obtidas dos resultados salvos.
+PDFs atualizados: guia do avaliador (7 páginas), roteiro da equipe (10 páginas)
+e guia do Gabriel (11 páginas), com paginação e texto conferidos.
+
+Foram verificados XML, relacionamentos, notas, identificadores das formas e
+posições dos elementos do PowerPoint; uma prévia aproximada foi inspecionada.
+Após autorização, o PowerPoint instalado abriu e renderizou os 12 slides em
+1920 × 1080. As imagens reais foram inspecionadas, com atenção adicional ao
+diagrama e aos resultados em resolução integral. Não foram encontrados cortes
+de texto, sobreposições indevidas ou problemas visíveis nas setas e fontes.
+A pendência de renderização no PowerPoint está encerrada. A legibilidade no
+projetor depende das condições da sala e deve ser conferida no ensaio local.

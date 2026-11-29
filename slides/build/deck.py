@@ -135,7 +135,8 @@ def build(manifest_path: pathlib.Path, output: pathlib.Path | None = None) -> pa
 
         # 1. escreve os slides pedidos
         for i, mod in enumerate(mods, start=1):
-            page = f"{i - 1 if has_cover else i:02d}"
+            # Match PowerPoint's physical slide index and the team's presentation script.
+            page = f"{i:02d}"
             xml = mod.build(cover_src) if getattr(mod, "CAPA", False) else mod.build(page=page)
             (tmp / "ppt" / "slides" / f"slide{i}.xml").write_text(xml, encoding="utf-8")
             notas = getattr(mod, "NOTAS", None)

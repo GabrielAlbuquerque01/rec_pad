@@ -1,21 +1,25 @@
 # Roteiro da apresentação
 
+[Roteiro detalhado em PDF](roteiro_apresentacao.pdf) · [Guia do Gabriel](guia_gabriel.pdf)
+
+Alternância sugerida: Daniel → Gabriel → Mário. Tempos totais: Daniel 5min30s, Gabriel 5min30s e Mário 6min15s.
+
 [PowerPoint](../slides/exports/presentation.pptx): 12 slides, aproximadamente 17 min 15 s, com notas do apresentador.
 
-| Slide | Tempo |
-|---|---|
-| Capa | 0:30 |
-| Por que combinar classificadores? | 1:00 |
-| Por que estas dez bases? | 2:00 |
-| O que varia entre as bases? | 1:30 |
-| Preparação dos dados | 1:15 |
-| Cinco técnicas de classificação | 2:00 |
-| Arquitetura do híbrido | 2:00 |
-| Da competência ao voto ponderado | 1:45 |
-| Como avaliar sem usar o teste? | 1:30 |
-| Comparação por Friedman–Nemenyi | 1:30 |
-| O que os resultados mostram? | 1:30 |
-| Conclusão e relação com as aulas | 0:45 |
+| Slide | Tempo | Apresentador |
+|---|---|---|
+| Capa | 0:30 | Daniel |
+| Por que combinar classificadores? | 1:00 | Gabriel |
+| Por que estas dez bases? | 2:00 | Mário |
+| O que varia entre as bases? | 1:30 | Daniel |
+| Preparação dos dados | 1:15 | Gabriel |
+| Cinco técnicas de classificação | 2:00 | Mário |
+| Arquitetura do híbrido | 2:00 | Daniel |
+| Da competência ao voto ponderado | 1:45 | Gabriel |
+| Como avaliar sem usar o teste? | 1:30 | Mário |
+| Comparação por Friedman–Nemenyi | 1:30 | Daniel |
+| O que os resultados mostram? | 1:30 | Gabriel |
+| Conclusão e relação com as aulas | 0:45 | Mário |
 
 ## 2. Por que combinar classificadores?
 
@@ -55,7 +59,7 @@ Acurácia foi escolhida antes da execução, comum aos sete métodos de decisão
 
 ## 11. O que os resultados mostram?
 
-Apresentar os resultados efetivamente obtidos. Ranking menor é melhor. Ausência de significância não demonstra equivalência. Sensibilidade e especificidade ajudam a interpretar acurácia em bases desbalanceadas.
+Apresentar os resultados efetivamente obtidos. Os híbridos global e local produziram exatamente as mesmas classes nos testes desta execução, embora seus pesos sejam diferentes. Isso não prova equivalência geral. Registrar a limitação de 73 ajustes da MLP que atingiram 1.000 iterações sem convergência (60 em QSAR e 13 em Retinopathy). Sensibilidade e especificidade complementam a acurácia.
 
 ## 12. Conclusão e relação com as aulas
 

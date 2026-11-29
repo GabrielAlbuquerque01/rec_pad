@@ -1,7 +1,7 @@
 {
   "protocol": "weighted-voting-v1",
   "source_sha256": {
-    "main.py": "10d6c31a0c6e7ad6acecc738e95a7f1b697a73da08e42382e374e520358a091e",
+    "main.py": "bdfc8918c3b6977a9096d7773892c02e7602c5b8364afa70813fb4862edeb4e5",
     "src\\experiment.py": "a5337938e2ee1aeba97e75fd1067cda9eb1d5a3b1ca55f38681f88f113f029a8",
     "src\\config.py": "c8bf5ad5669122705958ece96f98bcf04701453548c8e843235206daf391c06f",
     "src\\datasets.py": "2447bcb7ed708eb6bb9fe9d7c56e8313244d18a428b0083d1511b8a38613293a",

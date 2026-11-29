@@ -3,6 +3,19 @@
   "records": 1050,
   "external_folds": 150,
   "datasets": 10,
+  "global_local_prediction_comparison": {
+    "predictions_including_repetitions": 44208,
+    "different_classes": 0
+  },
+  "warnings": {
+    "total": 1273,
+    "mlp_iteration_limit": 73,
+    "mlp_iteration_limit_by_dataset": {
+      "qsar": 60,
+      "retinopathy": 13
+    }
+  },
+  "undefined_precision_records": 10,
   "checks": [
     "source hashes",
     "group separation",
@@ -10,7 +23,12 @@
     "weights and voting",
     "external coverage",
     "all metrics",
+    "summary means and standard deviations",
+    "accuracy and rank matrices",
+    "weight and cluster tables",
     "Friedman",
-    "Nemenyi and critical difference"
+    "independent Nemenyi probabilities and critical difference",
+    "global/local prediction identity",
+    "training warnings"
   ]
 }
