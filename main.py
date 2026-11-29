@@ -1,73 +1,35 @@
-"""The prescribed experiment; acquisition and reporting are operational stages."""
-import argparse
-import hashlib
-import importlib.metadata
-import json
-import platform
+"""Single entry point for the course-aligned experiment and its artifacts."""
+import os
 from pathlib import Path
+os.environ.setdefault('MPLCONFIGDIR', str(Path('.cache/matplotlib').resolve()))
+from src.experiment import main
 
-import pandas as pd
-from threadpoolctl import threadpool_limits
+if __name__ == '__main__':
+    import argparse
+    import hashlib
+    import json
+    from pathlib import Path
+    from zipfile import ZipFile, ZIP_DEFLATED
+    import pandas as pd
+    from src.config import DATASETS
+    from src.datasets import load_dataset
+    from scripts.report import main as report
 
-from src.config import DATASETS, REPETITION_SEEDS
-from src.datasets import acquire, audit_all, load_dataset
-from src.evaluation import evaluate_dataset
-from src.presentation import present
-from src.statistical_tests import aggregate, compare
-
-TABLES = ["weights", "clusters", "selection", "diagnostics"]
-
-
-def source_hashes():
-    # Line endings are normalized so the hash does not depend on the Git checkout settings.
-    return {path.as_posix(): hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
-            for path in [Path("main.py"), *sorted(Path("src").glob("*.py"))]}
-
-
-def save_tables(collected, output):
-    pd.DataFrame(collected["metrics"]).to_csv(output / "metrics_by_fold.csv", index=False)
-    for table in TABLES:
-        pd.DataFrame(collected[table]).to_csv(output / f"{table}.csv", index=False)
-    (output / "warnings.json").write_text(json.dumps(collected["warnings"], indent=2), encoding="utf-8")
-
-
-def run(output):
-    environment = {"python": platform.python_version(), "platform": platform.platform(),
-                   "packages": {name: importlib.metadata.version(name) for name in
-                                ["numpy", "pandas", "scikit-learn", "scipy", "scikit-posthocs", "matplotlib", "ucimlrepo"]},
-                   "repetition_seeds": list(REPETITION_SEEDS), "source_sha256": source_hashes()}
-    (output / "environment.json").write_text(json.dumps(environment, indent=2), encoding="utf-8")
-    collected = {key: [] for key in ["metrics", *TABLES, "warnings"]}
-    with threadpool_limits(limits=1):
-        for name in DATASETS:
-            features, labels, groups, _ = load_dataset(name)
-            for repetition, seed in enumerate(REPETITION_SEEDS, 1):
-                result = evaluate_dataset(name, features, labels, groups, seed, repetition, output,
-                                          plot=repetition == 1)
-                for key, values in result.items():
-                    collected[key].extend(values)
-            save_tables(collected, output)
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--acquire-only", action="store_true")
-    parser.add_argument("--report-only", action="store_true", help="Rebuild reports from the saved fold records")
-    args = parser.parse_args()
-    output = Path("results")
-    output.mkdir(exist_ok=True)
-    if not args.report_only:
-        acquire()
-        audit_all()
-        if args.acquire_only:
-            return
-        run(output)
-    frame = pd.read_csv(output / "metrics_by_fold.csv")
-    summary = aggregate(frame, output)
-    statistics = compare(frame, output)
-    present(frame, summary, statistics, output)
-    print(json.dumps(statistics["friedman"], indent=2), flush=True)
-
-
-if __name__ == "__main__":
+    options=argparse.ArgumentParser(add_help=False)
+    options.add_argument('--output',type=Path,default=Path('results'))
+    options.add_argument('--acquire-only',action='store_true')
+    options.add_argument('--report-only',action='store_true')
+    options.add_argument('--resume',action='store_true')
+    args,_=options.parse_known_args()
     main()
+    if not args.acquire_only:
+        out=args.output
+        pd.DataFrame([load_dataset(d)[3] for d in DATASETS]).to_csv(out/'datasets.csv',index=False)
+        data_hashes={p.as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
+                     for p in sorted(Path('data/raw').glob('*/*')) if p.is_file()}
+        (out/'data_sha256.json').write_text(json.dumps(data_hashes,indent=2),encoding='utf-8')
+        if not args.report_only and not args.resume:
+            env=json.loads((out/'environment.json').read_text())
+            with ZipFile(out/'execution_sources.zip','w',ZIP_DEFLATED) as archive:
+                for name in env['source_sha256']:archive.write(name,Path(name).as_posix())
+        report(out)

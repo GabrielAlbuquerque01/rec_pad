@@ -1,135 +1,68 @@
-# Classificação híbrida por competência local
+# Roteiro da apresentação
 
-> Versão em texto do roteiro. A apresentação editável, no template do PPGEC e com o diagrama da arquitetura desenhado em formas nativas, é gerada em `slides/exports/apresentacao.pptx` (ver [slides/README.md](../slides/README.md)).
+[PowerPoint](../slides/exports/presentation.pptx): 12 slides, aproximadamente 17 min 15 s, com notas do apresentador.
 
-## 1. Pergunta
+| Slide | Tempo |
+|---|---|
+| Capa | 0:30 |
+| Por que combinar classificadores? | 1:00 |
+| Por que estas dez bases? | 2:00 |
+| O que varia entre as bases? | 1:30 |
+| Preparação dos dados | 1:15 |
+| Cinco técnicas de classificação | 2:00 |
+| Arquitetura do híbrido | 2:00 |
+| Da competência ao voto ponderado | 1:45 |
+| Como avaliar sem usar o teste? | 1:30 |
+| Comparação por Friedman–Nemenyi | 1:30 |
+| O que os resultados mostram? | 1:30 |
+| Conclusão e relação com as aulas | 0:45 |
 
-- **Ponderar os classificadores pela competência em cada região do espaço de atributos supera a
-  ponderação global?**
-- 10 bases UCI binárias, 5 classificadores individuais e 5 híbridos (2 na formulação da aula, 3 propostos).
-- A hipótese é testada, não presumida.
+## 2. Por que combinar classificadores?
 
----
+Pergunta: ponderar a contribuição dos classificadores por região melhora a combinação global? Não presumimos que o híbrido será superior. O projeto compara cinco classificadores e dois híbridos.
 
-## 2. Bases e protocolo
+## 3. Por que estas dez bases?
 
-| Base | n × p | % classe minoritária |
-|---|---|---|
-| Sonar | 208 × 60 | 47 |
-| Ionosphere | 351 × 34 | 36 |
-| Banknote | 1372 × 4 | 44 |
-| Blood | 748 × 4 | 24 |
-| Climate | 540 × 18 | 9 |
-| QSAR | 1055 × 41 | 34 |
-| Raisin | 900 × 7 | 50 |
-| Rice | 3810 × 7 | 43 |
-| Spambase | 4601 × 57 | 39 |
-| Retinopathy | 1151 × 19 | 47 |
+As bases foram definidas no escopo. São públicas, binárias e têm atributos numéricos, permitindo um protocolo comum. A diversidade de domínios, dimensões e proporções das classes justifica o conjunto, mas não constitui amostragem aleatória de problemas.
 
-- Validação cruzada aninhada: 3 repetições × 5 folds externos × 3 internos, com duplicatas na mesma partição.
-- Tudo é ajustado só no treino: pré-processamento, competências, regiões e calibração.
-- Métrica principal: ROC-AUC. Também se reportam acurácia balanceada, sensibilidade e especificidade.
-- Testes com as bases como blocos: Friedman + Nemenyi; Wilcoxon com correção de Holm e teste do sinal.
+## 4. O que varia entre as bases?
 
----
+Contrastar Sonar, com poucos exemplos e muitos atributos, com Spambase, de maior volume. Blood e Climate mostram o problema do desbalanceamento. Raisin é balanceada. Não ler toda a tabela.
 
-## 3. Arquitetura
+## 5. Preparação dos dados
 
-![Arquitetura do sistema híbrido](diagramas/arquitetura_v2.png)
+Identificadores são removidos e o alvo é codificado. Duplicatas permanecem na mesma partição. Mediana, remoção de constantes e padronização são ajustadas no treinamento. O cache não apresenta células ausentes.
 
-A figura vem do Lucidchart (guia em [DIAGRAMA_ARQUITETURA.md](DIAGRAMA_ARQUITETURA.md)). Etapas:
+## 6. Cinco técnicas de classificação
 
-1. Pré-processamento.
-2. Cinco classificadores base, com vieses indutivos diferentes: margem, kernel, rede neural, MAP, instâncias.
-3. Calibração das probabilidades.
-4. Região de competência, sem rótulos.
-5. Pesos por competência.
-6. Fusão ponderada e argmax.
+SVM linear e RBF usam margens; MLP aprende por backpropagation; GaussianNB estima classes por probabilidades condicionais; KNN usa vizinhos. Todos entregam classes à fusão. Configurações fixas evitam uma busca adicional de parâmetros.
 
----
+## 7. Arquitetura do híbrido
 
-## 4. Ponto de partida: a fórmula da aula colapsa
+Percorrer o diagrama da esquerda para a direita: nova amostra, cinco previsões de classe e identificação da região por K-Means. A região consulta os pesos aprendidos na validação fora da amostra, indicados pelo quadro tracejado. As previsões e os pesos entram na votação, que retorna a classe final. Os modelos são globais; a região modifica sua contribuição. Em seguida, explicar a fórmula dos pesos no próximo slide.
 
-- Ponderação de performance (aula 09): `w_m = α_m / Σ α_r`, com `α` = acurácia fora da amostra.
-- As acurácias ficam entre 0,6 e 1,0, então os pesos variam apenas 0,003–0,05 em torno de 0,20. **O híbrido
-  global (M6) vira, na prática, a média simples.**
-- A mesma fórmula por cluster do K-Means, com K = 3 (M7), muda a decisão de M6 em no máximo 0,4% das
-  instâncias.
-- Um modelo no nível da classe majoritária ainda recebe ~20% do peso. O Naive Bayes, com probabilidades
-  extremas, chegou a decidir sozinho contra os outros quatro em 9% das instâncias de Retinopathy (execução
-  exploratória).
-- É o cenário do exemplo da aula 09: com competências parecidas, a fusão perde a especialização por região.
+## 8. Da competência ao voto ponderado
 
----
+Competência é acurácia em previsões de validação fora da amostra. Dividir cada acurácia pela soma gera pesos. Somamos os pesos dos modelos que votam em cada classe. A classe de maior soma vence; empate favorece zero. Sem competência local válida, usar pesos globais.
 
-## 5. Mecanismo autoral
+## 9. Como avaliar sem usar o teste?
 
-1. **Calibração** de cada modelo (Platt), ajustada nas predições fora da amostra.
-2. **Competência acima da classe majoritária** da região (critério da aula 03), suavizada para regiões
-   pequenas:
+Cinco folds externos, repetidos com três sementes. Dentro de cada treino externo, três folds produzem previsões de validação para estimar competência. Após isso, modelos finais são reajustados no treino externo. O teste não participa de nenhum ajuste. K=3 é fixo.
 
-   `â = (acertos + λ·a_global) / (n_R + λ)`,
-   `π̂_R = (positivos + λ·π_global) / (n_R + λ)`, `base_R = max(π̂_R, 1 − π̂_R)`,
-   `w_m ∝ max(â_m − base_R, 0)`
+## 10. Comparação por Friedman–Nemenyi
 
-   Quem não supera a classe majoritária suavizada recebe peso zero. Se nenhum modelo supera,
-   usam-se os pesos globais de M8; se nenhum supera globalmente, pesos iguais.
-3. **Região:**
-   - M8: global;
-   - M9: cluster do K-Means;
-   - M10: k vizinhos da instância.
+Acurácia foi escolhida antes da execução, comum aos sete métodos de decisão por classes. Cada base fornece a média dos quinze folds. Friedman testa diferenças globais; se rejeitar a hipótese nula, Nemenyi compara pares. Dez bases, não 150 folds, são os blocos.
 
-   K, k e λ são escolhidos por ROC-AUC nas dobras internas. **K = 1 equivale ao global**, então o
-   local só atua quando os dados de treino mostram sinal.
+## 11. O que os resultados mostram?
 
-Sem combinadores prontos (`VotingClassifier`/`StackingClassifier`): agrupamento, calibração, pesos e fusão
-são código próprio.
+Apresentar os resultados efetivamente obtidos. Ranking menor é melhor. Ausência de significância não demonstra equivalência. Sensibilidade e especificidade ajudam a interpretar acurácia em bases desbalanceadas.
 
----
+## 12. Conclusão e relação com as aulas
 
-## 6. Comparação entre bases
+O híbrido integra classificação supervisionada, agrupamento e ponderação por competência. O projeto atende à exigência de modelo híbrido e teste de hipótese. As conclusões ficam restritas às dez bases, já usadas no desenvolvimento.
 
-![Diagrama de diferença crítica](../results/figures/critical_difference.png)
+Para 15 minutos, resumir a tabela das bases e a descrição dos cinco modelos. Para 20 minutos, explicar um exemplo de votação ponderada e uma matriz de confusão.
 
-- **Friedman:** χ² = 37,46, p = 3,8·10⁻⁶. Ranking médio: M8 2,55; M9 2,75; M10 2,75; MLP 4,40; SVM-RBF 4,75;
-  SVM linear 4,90; NB 6,80; KNN 7,10.
-- **Nemenyi (CD = 3,32):** os três híbridos superam NB e KNN, mas não se distinguem das SVMs nem da MLP.
-- **Wilcoxon:** M9 vence as SVMs e a MLP em 8 de 10 bases (p bruto entre 0,02 e 0,04), mas nenhuma diferença
-  se mantém após a correção de Holm.
+Motivos das bases: diversidade dos domínios, dimensões e classes, com protocolo binário comum. Motivo da arquitetura: investigar se competência regional melhora a ponderação global.
 
----
-
-## 7. O que cada mudança fez
-
-| Comparação | Δ ROC-AUC | Vitórias / derrotas / empates | p (Holm) |
-|---|---|---|---|
-| M8 × M6: calibração + competência corrigida × fórmula da aula | +0,0058 | 9 / 0 / 1 | **0,012** |
-| M9 × M7: local v2 × local original | +0,0056 | 6 / 3 / 1 | 0,29 |
-| M9 × M8: local (K-Means) × global | +0,0001 | 4 / 5 / 1 | 1,00 |
-| M10 × M8: local (vizinhança) × global | −0,0003 | 3 / 6 / 1 | 0,35 |
-
-M8 × M6 muda simultaneamente a calibração e a definição de competência; não permite atribuir o ganho
-isoladamente a uma delas. Os p-valores de Holm pertencem a famílias distintas: M9 × M8 está na família
-de controle; as outras três linhas, na família de ablação.
-
-- **Onde o híbrido ganhou:** Retinopathy (de 0,798 para 0,822; melhor individual: 0,815) e Blood (de 0,729
-  para 0,750, empatado com a MLP).
-- **O local atua, mas não ajuda:** os pesos se deslocam até 28% e a decisão muda em até 4% das instâncias,
-  sem ganho. A validação interna volta a K = 1 em Banknote e Spambase.
-
----
-
-## 8. Conclusões e limitações
-
-- Calibração e competência corrigida, em conjunto, superam a fórmula da aula com significância estatística.
-- Os híbridos lideram o ranking e superam NB e KNN. Com 10 bases, não há ganho significativo sobre SVMs e MLP.
-- **Não há evidência de que a ponderação local supere a global nestas bases.** Isso não demonstra
-  equivalência. Desta vez, porém, é um resultado do experimento, e não um efeito do desenho do modelo.
-- **Limitações:**
-  - limiar de decisão de 0,5 na classe minoritária (sensibilidade de 0,12 em Blood, especificidade de 0,55 em
-    Climate);
-  - poder estatístico limitado com 10 bases;
-  - hiperparâmetros dos modelos base fixos;
-  - há avisos de convergência da MLP em QSAR e Retinopathy.
-- **Reprodutibilidade:** decisões fixadas antes da execução, desvio registrado e validação independente dos
-  artefatos ([PLANO.md](PLANO.md)).
+Apresentar os resultados de `results/`, correspondentes ao protocolo de votação ponderada por classes.

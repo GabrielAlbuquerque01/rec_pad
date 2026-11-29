@@ -1,0 +1,12 @@
+flowchart LR
+    X["New sample: features only"] --> B["Five fitted model pipelines: scaling and classification"]
+    B --> V["Five predicted class labels"]
+    X --> P["Apply fitted router scaling"]
+    P --> R["Assign to one of three K-Means clusters"]
+    T["Stored weights from out-of-fold validation accuracy"] --> W
+    R --> W["Read cluster weights; global fallback if needed"]
+    V --> F["Sum classifier weights for each predicted class"]
+    W --> F
+    F --> D["Largest weighted vote wins; ties choose class 0"]
+    classDef step fill:#E8EFF8,stroke:#003F7F,color:#003F7F;
+    class B,V,P,R,W,F step;

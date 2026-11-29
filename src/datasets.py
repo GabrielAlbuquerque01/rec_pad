@@ -108,6 +108,6 @@ def load_dataset(name, root=Path("data/raw")):
 
 def audit_all():
     records = [load_dataset(name)[3] for name in DATASETS]
-    Path("results").mkdir(exist_ok=True)
+    Path("results").mkdir(parents=True, exist_ok=True)
     pd.DataFrame(records).to_csv("results/datasets.csv", index=False)
     return records

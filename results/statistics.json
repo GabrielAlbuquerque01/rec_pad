@@ -1,166 +1,49 @@
 {
-  "friedman": {
-    "statistic": 37.462650602409624,
-    "pvalue": 3.832869178636966e-06,
-    "alpha": 0.05,
-    "metric": "roc_auc",
-    "blocks": 10,
-    "algorithms": 8,
-    "models": [
-      "M1",
-      "M2",
-      "M3",
-      "M4",
-      "M5",
-      "M8",
-      "M9",
-      "M10"
-    ],
-    "reject_null": true,
-    "nemenyi_executed": true,
-    "q_alpha": 3.030878449614413,
-    "critical_difference": 3.320160991820198
-  },
+  "metric": "accuracy",
+  "statistic": 27.2290909090909,
+  "pvalue": 0.00013117385334591528,
+  "alpha": 0.05,
+  "blocks": 10,
+  "models": [
+    "SVM linear",
+    "SVM-RBF",
+    "MLP",
+    "GaussianNB",
+    "KNN",
+    "Hibrido global",
+    "Hibrido local"
+  ],
+  "reject_null": true,
   "mean_ranks": {
-    "M8": 2.55,
-    "M9": 2.75,
-    "M10": 2.75,
-    "M3": 4.4,
-    "M2": 4.75,
-    "M1": 4.9,
-    "M4": 6.8,
-    "M5": 7.1
+    "SVM linear": 4.0,
+    "SVM-RBF": 3.2,
+    "MLP": 3.5,
+    "GaussianNB": 6.5,
+    "KNN": 5.4,
+    "Hibrido global": 2.7,
+    "Hibrido local": 2.7
   },
-  "pairwise": [
+  "critical_difference": 2.848347742823624,
+  "significant_pairs": [
     {
-      "family": "control",
-      "model": "M9",
-      "reference": "M1",
-      "mean_difference": 0.02878685393203273,
-      "wins": 8,
-      "losses": 2,
-      "ties": 0,
-      "wilcoxon_p": 0.01953125,
-      "sign_p": 0.109375,
-      "wilcoxon_p_holm": 0.09765625,
-      "significant": false
+      "first": "SVM-RBF",
+      "second": "GaussianNB",
+      "pvalue": 0.0113491136449837
     },
     {
-      "family": "control",
-      "model": "M9",
-      "reference": "M2",
-      "mean_difference": 0.014521144997268698,
-      "wins": 8,
-      "losses": 1,
-      "ties": 1,
-      "wilcoxon_p": 0.03125,
-      "sign_p": 0.0390625,
-      "wilcoxon_p_holm": 0.125,
-      "significant": false
+      "first": "MLP",
+      "second": "GaussianNB",
+      "pvalue": 0.03132204355215118
     },
     {
-      "family": "control",
-      "model": "M9",
-      "reference": "M3",
-      "mean_difference": 0.01057296227857547,
-      "wins": 8,
-      "losses": 2,
-      "ties": 0,
-      "wilcoxon_p": 0.037109375,
-      "sign_p": 0.109375,
-      "wilcoxon_p_holm": 0.125,
-      "significant": false
+      "first": "GaussianNB",
+      "second": "Hibrido global",
+      "pvalue": 0.0016254576094095752
     },
     {
-      "family": "control",
-      "model": "M9",
-      "reference": "M4",
-      "mean_difference": 0.05572381456750678,
-      "wins": 10,
-      "losses": 0,
-      "ties": 0,
-      "wilcoxon_p": 0.001953125,
-      "sign_p": 0.001953125,
-      "wilcoxon_p_holm": 0.013671875,
-      "significant": true
-    },
-    {
-      "family": "control",
-      "model": "M9",
-      "reference": "M5",
-      "mean_difference": 0.05169159811757633,
-      "wins": 9,
-      "losses": 1,
-      "ties": 0,
-      "wilcoxon_p": 0.005859375,
-      "sign_p": 0.021484375,
-      "wilcoxon_p_holm": 0.03515625,
-      "significant": true
-    },
-    {
-      "family": "control",
-      "model": "M9",
-      "reference": "M8",
-      "mean_difference": 8.237751389452707e-05,
-      "wins": 4,
-      "losses": 5,
-      "ties": 1,
-      "wilcoxon_p": 0.9609375,
-      "sign_p": 1.0,
-      "wilcoxon_p_holm": 1.0,
-      "significant": false
-    },
-    {
-      "family": "control",
-      "model": "M9",
-      "reference": "M10",
-      "mean_difference": 0.000418298025085484,
-      "wins": 4,
-      "losses": 5,
-      "ties": 1,
-      "wilcoxon_p": 0.8828125,
-      "sign_p": 1.0,
-      "wilcoxon_p_holm": 1.0,
-      "significant": false
-    },
-    {
-      "family": "ablation",
-      "model": "M8",
-      "reference": "M6",
-      "mean_difference": 0.005769825439245924,
-      "wins": 9,
-      "losses": 0,
-      "ties": 1,
-      "wilcoxon_p": 0.00390625,
-      "sign_p": 0.00390625,
-      "wilcoxon_p_holm": 0.01171875,
-      "significant": true
-    },
-    {
-      "family": "ablation",
-      "model": "M9",
-      "reference": "M7",
-      "mean_difference": 0.005597152346448586,
-      "wins": 6,
-      "losses": 3,
-      "ties": 1,
-      "wilcoxon_p": 0.14453125,
-      "sign_p": 0.5078125,
-      "wilcoxon_p_holm": 0.2890625,
-      "significant": false
-    },
-    {
-      "family": "ablation",
-      "model": "M10",
-      "reference": "M8",
-      "mean_difference": -0.0003359205111909569,
-      "wins": 3,
-      "losses": 6,
-      "ties": 1,
-      "wilcoxon_p": 0.34765625,
-      "sign_p": 0.5078125,
-      "wilcoxon_p_holm": 0.34765625,
-      "significant": false
+      "first": "GaussianNB",
+      "second": "Hibrido local",
+      "pvalue": 0.0016254576094095752
     }
   ]
 }

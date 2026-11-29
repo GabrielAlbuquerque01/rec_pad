@@ -1,0 +1,18 @@
+flowchart TB
+    A["Dataset and duplicate groups"] --> O["3 repetitions of 5 outer folds"]
+    O --> T["Outer training set"]
+    O --> E["Reserved outer test set"]
+    T --> I["3 inner folds: fit pipelines on two folds and predict the third"]
+    I --> C["Out-of-fold class predictions and training labels"]
+    T --> R["Fit router scaling and K-Means with K fixed at 3"]
+    R --> W["Compute global and regional validation accuracy"]
+    C --> W
+    W --> N["Normalize accuracy into classifier weights"]
+    T --> M["Refit five classifiers on outer training"]
+    M --> H["Apply weighted voting to test features"]
+    N --> H
+    R --> H
+    E --> H
+    H --> Q["Evaluate with test labels: accuracy and class metrics"]
+    Q --> S["Mean accuracy per dataset and method"]
+    S --> F["Friedman across 10 datasets; Nemenyi if H0 rejected"]

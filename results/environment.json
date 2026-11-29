@@ -1,30 +1,25 @@
 {
-  "python": "3.12.16",
-  "platform": "Windows-11-10.0.26300-SP0",
-  "packages": {
-    "numpy": "2.5.5",
-    "pandas": "3.1.1",
-    "scikit-learn": "1.9.1",
-    "scipy": "1.18.1",
-    "scikit-posthocs": "0.18.0",
-    "matplotlib": "3.11.2",
-    "ucimlrepo": "0.0.7"
+  "protocol": "weighted-voting-v1",
+  "source_sha256": {
+    "main.py": "10d6c31a0c6e7ad6acecc738e95a7f1b697a73da08e42382e374e520358a091e",
+    "src\\experiment.py": "a5337938e2ee1aeba97e75fd1067cda9eb1d5a3b1ca55f38681f88f113f029a8",
+    "src\\config.py": "c8bf5ad5669122705958ece96f98bcf04701453548c8e843235206daf391c06f",
+    "src\\datasets.py": "2447bcb7ed708eb6bb9fe9d7c56e8313244d18a428b0083d1511b8a38613293a",
+    "src\\preprocessing.py": "36a090a94dde817ef0247341f3a25539d481e81eff41ae06f75ca8be1492b373",
+    "scripts\\report.py": "a055f03399b61445d7a681b2357172bf04ed6d3f986376d3d7ac312ebb2a2e85"
   },
-  "repetition_seeds": [
+  "seeds": [
     11,
     22,
     33
   ],
-  "source_sha256": {
-    "main.py": "c5957334071ad029d864c8b284813fb25106057bb37e19d8a569c3f80179a2af",
-    "src/__init__.py": "dc9787b89efd2f890e8405f1034cafa7ed9535bb2be5bf44b291b3953a77f48c",
-    "src/config.py": "d977366180df53e0f7fc349d219bfd8bf090efaa147ecbceae6484be6e5f8c9f",
-    "src/datasets.py": "973caf793b307f39605658bc04db3864633936c3bc6559a472a95f541bfacf38",
-    "src/evaluation.py": "fce4597dc0d73afe5b407b093755a4b70818b4108aabc3071d9b79dfd9fbced9",
-    "src/hybrid.py": "a66e8db373db631bb13c76a60c86246d4ddf5521302a439aaab0115e1ca997ec",
-    "src/models.py": "86ed876a24fd902dd5d9df9785e3a9af6ebdbaffff063400b5eeb3fb5d3ff055",
-    "src/preprocessing.py": "21bc90acbe1c7d8067aa3198c3e3d3bb7ad27065a81fabfc9fe8045c4884880d",
-    "src/presentation.py": "dc83534acfc56531106dcd4ef8b01418aa29e21cb3aa16c4ede92c0d20ca4ecf",
-    "src/statistical_tests.py": "732a1ed6afb6337316b47ba1852fb59affc7b21ebae437103521dfe1a23b5621"
+  "K": 3,
+  "primary_metric": "accuracy",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.1",
+    "scikit-posthocs": "0.18.0"
   }
 }

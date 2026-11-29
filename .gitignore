@@ -4,3 +4,4 @@ __pycache__/
 *.py[cod]
 data/raw/
 .cache/
+results/checkpoints/

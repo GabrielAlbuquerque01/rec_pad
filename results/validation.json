@@ -1,22 +1,16 @@
 {
   "status": "passed",
-  "datasets": 10,
-  "repetitions": 3,
+  "records": 1050,
   "external_folds": 150,
-  "recomputed_metric_records": 1500,
+  "datasets": 10,
   "checks": [
-    "outer and inner group separation",
-    "external coverage per repetition",
-    "label and group identity",
-    "probability sums",
-    "M6/M7 competence, weights and fusion",
-    "cross-fitted calibration",
-    "M8/M9/M10 weights and fusion",
-    "K=1 equivalence of M9 and M8",
-    "all test metrics",
-    "means and standard deviations",
-    "Friedman and ranks",
-    "independent Nemenyi convention and critical difference",
-    "paired tests"
+    "source hashes",
+    "group separation",
+    "OOF coverage",
+    "weights and voting",
+    "external coverage",
+    "all metrics",
+    "Friedman",
+    "Nemenyi and critical difference"
   ]
 }

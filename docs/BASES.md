@@ -48,6 +48,8 @@ Climate contém três desenhos Latin hypercube de 180 execuções. O número da 
 
 Sonar contém sinais em diferentes ângulos de objetos; não há identificador suficiente para validar generalização entre objetos novos. Retinopathy não fornece identificador de paciente que permita verificar imagens repetidas da mesma pessoa. Spambase tem mensagens de fontes pessoais e nenhuma chave de remetente utilizável. Nas demais bases, não há chave de entidade repetida disponível além da igualdade observável de atributos. Portanto, não se pode garantir independência de entidades latentes; o isolamento comprovado cobre índices, duplicatas observáveis e todas as transformações aprendidas.
 
-## Problemas de ambiente
+## Ambiente vigente
 
-O atalho `python` do Windows não era utilizável e o interpretador do pgAdmin não tinha `venv`. Após indicação do usuário, adotou-se exclusivamente o Conda `rec_pad`. A rede exige autorização fora do sandbox. O cache matplotlib foi direcionado ao projeto. Na versão 1, o scikit-learn avisava sobre a depreciação de `SVC(probability=True)`; na versão 2, as SVMs usam `CalibratedClassifierCV(SVC(...), method="sigmoid", ensemble=False)`, o mesmo procedimento de Platt indicado pela própria mensagem de depreciação. Pacotes instalados no diretório do usuário ficam visíveis no ambiente Conda; as execuções usam `PYTHONNOUSERSITE=1`. Avisos de convergência e demais avisos são registrados por base, fold, etapa e modelo.
+Ambiente Conda `rec_pad`; dependências fixadas em `requirements.txt` e `requirements-lock.txt`.
+As execuções usam `PYTHONNOUSERSITE=1` e uma thread numérica por processo. As SVMs usam
+classes previstas, sem calibração. Avisos ficam em `results/warnings.json`.

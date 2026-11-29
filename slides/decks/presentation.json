@@ -1,0 +1,18 @@
+{
+  "nome": "Classificação híbrida por competência local",
+  "template": "template/Template_PPGEC_2026_1.pptx",
+  "slides": [
+    "s00_capa",
+    "s01_objetivo",
+    "s02_bases",
+    "s03_dados",
+    "s04_preprocessamento",
+    "s05_classificadores",
+    "s06_arquitetura",
+    "s07_votacao",
+    "s08_validacao",
+    "s09_estatistica",
+    "s10_resultados",
+    "s11_conclusao"
+  ]
+}
