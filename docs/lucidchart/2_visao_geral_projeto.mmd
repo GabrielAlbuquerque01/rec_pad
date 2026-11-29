@@ -1,0 +1,75 @@
+%% Visão geral do projeto: da pergunta ao teste de hipótese
+flowchart TB
+    Q(["PERGUNTA DO PROJETO<br/>Pesar cada classificador pela sua competência na região<br/>melhora a combinação em relação ao peso global?"])
+
+    subgraph D["1 · DADOS E PARTIÇÕES"]
+        direction LR
+        B[("10 bases públicas da UCI<br/>duas classes, atributos numéricos")]
+        S["3 repetições × 5 folds externos<br/>sementes 11, 22 e 33<br/>duplicatas sempre do mesmo lado"]
+    end
+
+    subgraph T["2 · TREINO EXTERNO · tudo é ajustado aqui"]
+        direction TB
+        I["3 folds internos<br/>cada modelo prevê amostras que não viu"]
+        R{{"K-Means com K = 3<br/>sobre os atributos, sem rótulos"}}
+        W[("Pesos = acurácia normalizada<br/>globais e por região")]
+        F["5 modelos finais<br/>reajustados no treino externo inteiro"]
+    end
+
+    E[/"Teste externo reservado<br/>não participa de nenhum ajuste"/]
+
+    subgraph A["3 · AVALIAÇÃO NO TESTE EXTERNO"]
+        direction TB
+        M7["7 métodos comparados<br/>5 classificadores + híbrido global + híbrido local"]
+        MT["Acurácia: medida principal<br/>precisão · sensibilidade · especificidade"]
+    end
+
+    subgraph H["4 · TESTE DE HIPÓTESE"]
+        direction TB
+        MX["Tabela 10 bases × 7 métodos<br/>acurácia média dos 15 folds"]
+        FR{"Friedman<br/>α = 0,05<br/>rejeita H0?"}
+        NE["Nemenyi<br/>quais pares diferem"]
+        NS["Sem diferença detectada<br/>não prova equivalência"]
+    end
+
+    C(["CONCLUSÃO<br/>resposta à pergunta, válida para as 10 bases"])
+
+    Q --> B
+    B --> S
+    S -->|"treino"| I
+    S -->|"treino"| R
+    S -->|"treino"| F
+    S -->|"teste"| E
+    I -->|"previsões fora da amostra"| W
+    R -->|"regiões"| W
+    W --> M7
+    F --> M7
+    E --> M7
+    M7 --> MT
+    MT --> MX
+    MX --> FR
+    FR -->|"sim"| NE
+    FR -->|"não"| NS
+    NE --> C
+    NS --> C
+
+    classDef pergunta fill:#003F7F,stroke:#003F7F,color:#FFFFFF
+    classDef dado fill:#FFFFFF,stroke:#003F7F,stroke-width:2px,color:#003F7F
+    classDef treino fill:#E8EFF8,stroke:#003F7F,color:#003F7F
+    classDef roteador fill:#E7F3EC,stroke:#1E7B46,color:#155234
+    classDef peso fill:#F2F2F2,stroke:#888888,stroke-dasharray:5 5,color:#333333
+    classDef teste fill:#FDECEC,stroke:#B3261E,stroke-width:2px,color:#7A1712
+    classDef aval fill:#FFF3E6,stroke:#C55A11,color:#7A3600
+    classDef estat fill:#F3EEF9,stroke:#5B3B8C,color:#3E2766
+    class Q,C pergunta
+    class B,S dado
+    class I,F treino
+    class R roteador
+    class W peso
+    class E teste
+    class M7,MT aval
+    class MX,FR,NE,NS estat
+    style D fill:#FAFBFD,stroke:#003F7F
+    style T fill:#F7FAFD,stroke:#003F7F
+    style A fill:#FFFBF6,stroke:#C55A11
+    style H fill:#FAF8FD,stroke:#5B3B8C

@@ -1,0 +1,73 @@
+%% Hybrid architecture: how a new sample is classified by the global and local hybrids
+flowchart LR
+    X(["New sample<br/>features only, no label"])
+
+    subgraph TC["CLASSIFIER TRACK · models fitted on the outer training set"]
+        direction TB
+        M1["SVM linear"]
+        M2["SVM-RBF"]
+        M3["MLP"]
+        M4["GaussianNB"]
+        M5["KNN"]
+    end
+
+    V[["5 class votes<br/>each model votes 0 or 1"]]
+
+    subgraph TR["REGION TRACK · local hybrid only"]
+        direction TB
+        P["Router preprocessing<br/>median · drop constants · standardize"]
+        K{{"K-Means with K = 3<br/>which region is the sample in?"}}
+    end
+
+    subgraph HL["LOCAL HYBRID"]
+        direction TB
+        WL[("Region weights<br/>out-of-fold accuracy<br/>within that region")]
+        VL{"Sum of weights<br/>voting 1 > 0.5?"}
+    end
+
+    subgraph HG["GLOBAL HYBRID"]
+        direction TB
+        WG[("Global weights<br/>out-of-fold accuracy<br/>on all training data")]
+        VG{"Sum of weights<br/>voting 1 > 0.5?"}
+    end
+
+    YG(["Final class<br/>global hybrid"])
+    YL(["Final class<br/>local hybrid"])
+
+    X --> M1
+    X --> M2
+    X --> M3
+    X --> M4
+    X --> M5
+    M1 --> V
+    M2 --> V
+    M3 --> V
+    M4 --> V
+    M5 --> V
+    X --> P
+    P --> K
+    K -->|"region r"| WL
+    WG -.->|"region with no hits"| WL
+    V --> VG
+    V --> VL
+    WG --> VG
+    WL --> VL
+    VG -->|"yes: 1 · no or tie: 0"| YG
+    VL -->|"yes: 1 · no or tie: 0"| YL
+
+    classDef entrada fill:#FFFFFF,stroke:#003F7F,stroke-width:2px,color:#003F7F
+    classDef modelo fill:#E8EFF8,stroke:#003F7F,color:#003F7F
+    classDef roteador fill:#E7F3EC,stroke:#1E7B46,color:#155234
+    classDef peso fill:#F2F2F2,stroke:#888888,stroke-dasharray:5 5,color:#333333
+    classDef decisao fill:#003F7F,stroke:#003F7F,color:#FFFFFF
+    classDef saida fill:#FFF3E6,stroke:#C55A11,stroke-width:2px,color:#7A3600
+    class X entrada
+    class M1,M2,M3,M4,M5,V modelo
+    class P,K roteador
+    class WG,WL peso
+    class VG,VL decisao
+    class YG,YL saida
+    style TC fill:#F7FAFD,stroke:#003F7F
+    style TR fill:#F5FAF7,stroke:#1E7B46
+    style HL fill:#F7F9FC,stroke:#003F7F,stroke-width:2px
+    style HG fill:#F7F9FC,stroke:#003F7F,stroke-width:2px

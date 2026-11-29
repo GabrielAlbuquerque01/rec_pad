@@ -1,0 +1,75 @@
+%% Project overview: from the research question to the hypothesis test
+flowchart TB
+    Q(["RESEARCH QUESTION<br/>Does weighting each classifier by its competence in the region<br/>improve the combination over global weights?"])
+
+    subgraph D["1 · DATA AND SPLITS"]
+        direction LR
+        B[("10 public UCI datasets<br/>binary, numeric features")]
+        S["3 repetitions × 5 outer folds<br/>seeds 11, 22 and 33<br/>duplicates kept on the same side"]
+    end
+
+    subgraph T["2 · OUTER TRAINING · everything is fitted here"]
+        direction TB
+        I["3 inner folds<br/>each model predicts unseen samples"]
+        R{{"K-Means with K = 3<br/>on features, no labels"}}
+        W[("Weights = normalized accuracy<br/>global and per region")]
+        F["5 final models<br/>refitted on the full outer training set"]
+    end
+
+    E[/"Reserved outer test set<br/>never used for fitting"/]
+
+    subgraph A["3 · EVALUATION ON THE OUTER TEST"]
+        direction TB
+        M7["7 methods compared<br/>5 classifiers + global hybrid + local hybrid"]
+        MT["Accuracy: primary metric<br/>precision · sensitivity · specificity"]
+    end
+
+    subgraph H["4 · HYPOTHESIS TEST"]
+        direction TB
+        MX["Table 10 datasets × 7 methods<br/>mean accuracy over 15 folds"]
+        FR{"Friedman<br/>alpha = 0.05<br/>reject H0?"}
+        NE["Nemenyi<br/>which pairs differ"]
+        NS["No difference detected<br/>does not prove equivalence"]
+    end
+
+    C(["CONCLUSION<br/>answer to the question, valid for the 10 datasets"])
+
+    Q --> B
+    B --> S
+    S -->|"train"| I
+    S -->|"train"| R
+    S -->|"train"| F
+    S -->|"test"| E
+    I -->|"out-of-fold predictions"| W
+    R -->|"regions"| W
+    W --> M7
+    F --> M7
+    E --> M7
+    M7 --> MT
+    MT --> MX
+    MX --> FR
+    FR -->|"yes"| NE
+    FR -->|"no"| NS
+    NE --> C
+    NS --> C
+
+    classDef pergunta fill:#003F7F,stroke:#003F7F,color:#FFFFFF
+    classDef dado fill:#FFFFFF,stroke:#003F7F,stroke-width:2px,color:#003F7F
+    classDef treino fill:#E8EFF8,stroke:#003F7F,color:#003F7F
+    classDef roteador fill:#E7F3EC,stroke:#1E7B46,color:#155234
+    classDef peso fill:#F2F2F2,stroke:#888888,stroke-dasharray:5 5,color:#333333
+    classDef teste fill:#FDECEC,stroke:#B3261E,stroke-width:2px,color:#7A1712
+    classDef aval fill:#FFF3E6,stroke:#C55A11,color:#7A3600
+    classDef estat fill:#F3EEF9,stroke:#5B3B8C,color:#3E2766
+    class Q,C pergunta
+    class B,S dado
+    class I,F treino
+    class R roteador
+    class W peso
+    class E teste
+    class M7,MT aval
+    class MX,FR,NE,NS estat
+    style D fill:#FAFBFD,stroke:#003F7F
+    style T fill:#F7FAFD,stroke:#003F7F
+    style A fill:#FFFBF6,stroke:#C55A11
+    style H fill:#FAF8FD,stroke:#5B3B8C

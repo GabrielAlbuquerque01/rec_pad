@@ -1,0 +1,73 @@
+%% Arquitetura do híbrido: como uma nova amostra recebe a classe nos híbridos global e local
+flowchart LR
+    X(["Nova amostra<br/>somente atributos, sem rótulo"])
+
+    subgraph TC["TRILHA DOS CLASSIFICADORES · modelos treinados no treino externo"]
+        direction TB
+        M1["SVM linear"]
+        M2["SVM-RBF"]
+        M3["MLP"]
+        M4["GaussianNB"]
+        M5["KNN"]
+    end
+
+    V[["5 votos de classe<br/>cada modelo vota 0 ou 1"]]
+
+    subgraph TR["TRILHA DA REGIÃO · só no híbrido local"]
+        direction TB
+        P["Pré-processamento do roteador<br/>mediana · sem constantes · padronização"]
+        K{{"K-Means com K = 3<br/>em qual região a amostra cai?"}}
+    end
+
+    subgraph HL["HÍBRIDO LOCAL"]
+        direction TB
+        WL[("Pesos da região<br/>acurácia fora da amostra<br/>só naquela região")]
+        VL{"Soma dos pesos<br/>que votam 1 > 0,5?"}
+    end
+
+    subgraph HG["HÍBRIDO GLOBAL"]
+        direction TB
+        WG[("Pesos globais<br/>acurácia fora da amostra<br/>em todo o treino")]
+        VG{"Soma dos pesos<br/>que votam 1 > 0,5?"}
+    end
+
+    YG(["Classe final<br/>híbrido global"])
+    YL(["Classe final<br/>híbrido local"])
+
+    X --> M1
+    X --> M2
+    X --> M3
+    X --> M4
+    X --> M5
+    M1 --> V
+    M2 --> V
+    M3 --> V
+    M4 --> V
+    M5 --> V
+    X --> P
+    P --> K
+    K -->|"região r"| WL
+    WG -.->|"região sem acertos"| WL
+    V --> VG
+    V --> VL
+    WG --> VG
+    WL --> VL
+    VG -->|"sim: 1 · não ou empate: 0"| YG
+    VL -->|"sim: 1 · não ou empate: 0"| YL
+
+    classDef entrada fill:#FFFFFF,stroke:#003F7F,stroke-width:2px,color:#003F7F
+    classDef modelo fill:#E8EFF8,stroke:#003F7F,color:#003F7F
+    classDef roteador fill:#E7F3EC,stroke:#1E7B46,color:#155234
+    classDef peso fill:#F2F2F2,stroke:#888888,stroke-dasharray:5 5,color:#333333
+    classDef decisao fill:#003F7F,stroke:#003F7F,color:#FFFFFF
+    classDef saida fill:#FFF3E6,stroke:#C55A11,stroke-width:2px,color:#7A3600
+    class X entrada
+    class M1,M2,M3,M4,M5,V modelo
+    class P,K roteador
+    class WG,WL peso
+    class VG,VL decisao
+    class YG,YL saida
+    style TC fill:#F7FAFD,stroke:#003F7F
+    style TR fill:#F5FAF7,stroke:#1E7B46
+    style HL fill:#F7F9FC,stroke:#003F7F,stroke-width:2px
+    style HG fill:#F7F9FC,stroke:#003F7F,stroke-width:2px
